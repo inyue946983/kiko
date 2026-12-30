@@ -1,0 +1,36 @@
+name: Feature Request / Workflow Idea
+description: Share a workflow gap or suggest an improvement for Kiko or its plugin SDK.
+title: "[Idea]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Kiko keeps its core lean—specialized workflows often belong in a plugin. Describing the concrete workflow problem helps us decide whether it belongs in core or as a plugin capability.
+  - type: textarea
+    id: goal
+    attributes:
+      label: What workflow are you trying to accomplish?
+      description: Describe what you do today and where Kiko gets in the way.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Suggested direction (optional)
+      description: How should this feel in Kiko, or what plugin hook/API would unblock it?
+    validations:
+      required: false
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Multi-agent orchestration & context
+        - Code review & annotations
+        - Remote hosts / thread collaboration
+        - Plugin SDK / extension point
+        - Desktop UX & performance
+        - Other
+    validations:
+      required: true

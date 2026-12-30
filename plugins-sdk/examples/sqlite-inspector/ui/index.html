@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SQLite 检查器</title>
+    <style>
+      /* Layout only; controls, rows, empty states and toast come from the host kit (.k-*). */
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      #dbSelect {
+        flex: 0 1 360px;
+        min-width: 120px;
+      }
+      #statusText {
+        flex: 1 1 auto;
+        text-align: right;
+      }
+      .layout {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+      }
+      .tables {
+        width: 200px;
+        flex: none;
+        display: flex;
+        flex-direction: column;
+        padding: 4px;
+        overflow-y: auto;
+        border-right: 1px solid var(--kiko-border);
+      }
+      .tables .k-row {
+        flex: none;
+        cursor: pointer;
+      }
+      .main {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 8px;
+      }
+      #sqlInput {
+        flex: none;
+        width: 100%;
+        height: 84px;
+      }
+      .actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .result-wrap {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        overflow: auto;
+        border: 1px solid var(--kiko-border);
+        border-radius: var(--kiko-radius-micro);
+      }
+      table {
+        align-self: flex-start;
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        max-width: 280px;
+        height: var(--kiko-row-height);
+        padding: 0 8px;
+        overflow: hidden;
+        border-bottom: 1px solid var(--kiko-border);
+        text-align: left;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      th {
+        position: sticky;
+        top: 0;
+        background: var(--kiko-surface);
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body class="k-root">
+    <div class="k-bar">
+      <select id="dbSelect" class="k-select">
+        <option value="">正在扫描工作区数据库…</option>
+      </select>
+      <span class="k-meta k-truncate" id="statusText">就绪</span>
+    </div>
+    <div class="layout">
+      <div class="tables" id="tableList">
+        <div class="k-empty">请选择数据库</div>
+      </div>
+      <div class="main">
+        <textarea
+          id="sqlInput"
+          class="k-textarea k-mono"
+          placeholder="输入只读 SQL（如 SELECT * FROM users LIMIT 50）"
+        ></textarea>
+        <div class="actions">
+          <button class="k-btn k-btn-primary" id="runBtn">执行只读查询</button>
+          <button class="k-btn" id="askBtn">发给 AI 分析</button>
+        </div>
+        <div class="result-wrap" id="resultWrap">
+          <div class="k-empty">点击左侧数据表或输入 SELECT 查询</div>
+        </div>
+      </div>
+    </div>
+    <div class="k-toast" id="toast" role="status" hidden></div>
+    <script>
+      function normalizeLocale(raw) {
+        if (typeof raw !== "string") return null;
+        const lower = raw.trim().toLowerCase().replace(/_/g, "-");
+        if (lower === "zh" || lower.startsWith("zh-")) return "zh-CN";
+        if (lower === "en" || lower.startsWith("en-")) return "en";
+        return null;
+      }
+
+      function detectFallbackLocale() {
+        let langs = [];
+        if (typeof navigator !== "undefined") {
+          if (Array.isArray(navigator.languages) && navigator.languages.length > 0) {
+            langs = navigator.languages;
+          } else if (navigator.language) {
+            langs = [navigator.language];
+          }
+        }
+        let sawNonEmpty = false;
+        for (const lang of langs) {
+          const trimmed = String(lang || "").trim();
+          if (!trimmed) continue;
+          sawNonEmpty = true;
+          const matched = normalizeLocale(trimmed);
+          if (matched) return matched;
+        }
+        return sawNonEmpty ? "en" : "zh-CN";
+      }
+
+      let currentLocale = detectFallbackLocale();
+
+      function t(zh, en) {
+        return currentLocale === "en" ? en : zh;
+      }
+
+      const state = {
+        cwd: "",
+        lastOpenedFile: "",
+        dbPath: "",
+        selectedTable: "",
+        sql: "",
+        lastResult: null,
+        resultError: null,
+        databases: [],
+        scanned: false,
+        tables: [],
+        tablesLoaded: false,
+        status: { kind: "ready" },
+        capabilities: { mode: "docked", chat: true, annotations: true },
+      };
+
+      const dbSelect = document.getElementById("dbSelect");
+      const tableList = document.getElementById("tableList");
+      const sqlInput = document.getElementById("sqlInput");
+      const resultWrap = document.getElementById("resultWrap");
+      const statusText = document.getElementById("statusText");
+      const runBtn = document.getElementById("runBtn");
+      const askBtn = document.getElementById("askBtn");
+      const toast = document.getElementById("toast");
+      let toastTimer = 0;
+
+      function formatStatus(st) {
+        if (!st) return "";
+        switch (st.kind) {
+          case "ready":
+            return t("就绪", "Ready");
+          case "scanning":
+            return t("正在扫描工作区…", "Scanning workspace...");
+          case "found":
+            return t(
+              `找到 ${st.count} 个数据库`,
+              `Found ${st.count} database${st.count === 1 ? "" : "s"}`,
+            );
+          case "scan_error":
+            return t("扫描失败", "Scan failed");
+          case "loading_tables":
+            return t("加载数据表…", "Loading tables...");
+          case "tables_loaded":
+            return t(
+              `${st.path} · ${st.count} 张表`,
+              `${st.path} · ${st.count} table${st.count === 1 ? "" : "s"}`,
+            );
+          case "tables_error":
+            return t("加载失败", "Load failed");
+          case "querying":
+            return t("执行查询中…", "Running query...");
+          case "query_error":
+            return t("查询出错", "Query error");
+          case "query_failed":
+            return t("查询失败", "Query failed");
+          case "rows":
+            return t(
+              `返回 ${st.count} 行${st.truncated ? "（已截断）" : ""}`,
+              `${st.count} row${st.count === 1 ? "" : "s"}${st.truncated ? " (truncated)" : ""}`,
+            );
+          default:
+            return "";
+        }
+      }
+
+      function renderStatus() {
+        const text = formatStatus(state.status);
+        statusText.textContent = text;
+        statusText.title = text;
+      }
+
+      function setStatus(st) {
+        state.status = st;
+        renderStatus();
+      }
+
+      function applyStaticLocale() {
+        document.documentElement.lang = currentLocale;
+        document.title = t("SQLite 检查器", "SQLite Inspector");
+        sqlInput.placeholder = t(
+          "输入只读 SQL（如 SELECT * FROM users LIMIT 50）",
+          "Enter read-only SQL (e.g. SELECT * FROM users LIMIT 50)",
+        );
+        runBtn.textContent = t("执行只读查询", "Run Read-Only Query");
+        askBtn.textContent = t("发给 AI 分析", "Ask AI to Analyze");
+        askBtn.title = askBtn.disabled
+          ? t("当前宿主不支持发送会话消息", "Current host does not support chat messages")
+          : "";
+        renderStatus();
+        if (!state.scanned) {
+          dbSelect.innerHTML = `<option value="">${escapeHtml(t("正在扫描工作区数据库…", "Scanning workspace databases..."))}</option>`;
+          tableList.innerHTML = `<div class="k-empty">${escapeHtml(t("请选择数据库", "Select a database"))}</div>`;
+        } else if (state.databases.length === 0) {
+          dbSelect.innerHTML = `<option value="">${escapeHtml(t("当前工作区未发现 .sqlite / .db 文件", "No .sqlite / .db files found in workspace"))}</option>`;
+          tableList.innerHTML = `<div class="k-empty">${escapeHtml(t("未发现数据库", "No databases found"))}</div>`;
+        } else if (state.tablesLoaded) {
+          renderTables();
+        }
+        renderResultArea();
+      }
+
+      function applyLocale(raw) {
+        const next = normalizeLocale(raw);
+        if (!next) return false;
+        document.documentElement.lang = next;
+        const changed = next !== currentLocale;
+        currentLocale = next;
+        applyStaticLocale();
+        return changed;
+      }
+
+      function applyCapabilities(ctx) {
+        const caps = (ctx && ctx.capabilities) || { mode: "docked", chat: true, annotations: true };
+        state.capabilities = caps;
+        askBtn.disabled = caps.chat === false;
+        askBtn.title = askBtn.disabled
+          ? t("当前宿主不支持发送会话消息", "Current host does not support chat messages")
+          : "";
+      }
+
+      function showToast(text, isError = false) {
+        toast.textContent = text;
+        toast.classList.toggle("k-tone-danger", isError);
+        toast.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.hidden = true;
+        }, 2600);
+      }
+
+      async function guarded(fn) {
+        try {
+          await fn();
+        } catch (err) {
+          showToast(
+            t(`操作失败：${err.message || err}`, `Action failed: ${err.message || err}`),
+            true,
+          );
+        }
+      }
+
+      function escapeHtml(s) {
+        return String(s ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      function parseMcpData(res) {
+        if (!res) return null;
+        if (res.structuredContent) return res.structuredContent;
+        if (res.content && res.content[0] && res.content[0].text) {
+          try {
+            return JSON.parse(res.content[0].text);
+          } catch (_) {
+            return { text: res.content[0].text };
+          }
+        }
+        return res;
+      }
+
+      async function scanDatabases(preferredPath) {
+        state.scanned = false;
+        setStatus({ kind: "scanning" });
+        try {
+          const res = await window.kiko.mcp.call("list_databases", {});
+          const data = parseMcpData(res) || {};
+          state.databases = data.databases || [];
+          state.scanned = true;
+          renderDbSelect(preferredPath || state.dbPath);
+          setStatus({ kind: "found", count: state.databases.length });
+        } catch (err) {
+          state.scanned = true;
+          setStatus({ kind: "scan_error" });
+          showToast(
+            t(`扫描失败：${err.message || err}`, `Scan failed: ${err.message || err}`),
+            true,
+          );
+        }
+      }
+
+      function renderDbSelect(preferredPath) {
+        if (state.databases.length === 0) {
+          dbSelect.innerHTML = `<option value="">${escapeHtml(t("当前工作区未发现 .sqlite / .db 文件", "No .sqlite / .db files found in workspace"))}</option>`;
+          tableList.innerHTML = `<div class="k-empty">${escapeHtml(t("未发现数据库", "No databases found"))}</div>`;
+          return;
+        }
+        dbSelect.innerHTML = state.databases
+          .map(
+            (db) =>
+              `<option value="${escapeHtml(db.path)}">${escapeHtml(db.path)} (${db.size} B)</option>`,
+          )
+          .join("");
+        const chosen =
+          preferredPath && state.databases.some((d) => d.path === preferredPath)
+            ? preferredPath
+            : state.databases[0].path;
+        dbSelect.value = chosen;
+        if (chosen) loadTables(chosen);
+      }
+
+      async function loadTables(path) {
+        state.dbPath = path;
+        state.tablesLoaded = false;
+        setStatus({ kind: "loading_tables" });
+        try {
+          const res = await window.kiko.mcp.call("list_tables", { path });
+          const data = parseMcpData(res) || {};
+          state.tables = data.tables || [];
+          state.tablesLoaded = true;
+          renderTables();
+          setStatus({ kind: "tables_loaded", path, count: state.tables.length });
+        } catch (err) {
+          setStatus({ kind: "tables_error" });
+          showToast(
+            t(
+              `加载数据表失败：${err.message || err}`,
+              `Failed to load tables: ${err.message || err}`,
+            ),
+            true,
+          );
+        }
+      }
+
+      function renderTables() {
+        if (!state.tables.length) {
+          tableList.innerHTML = `<div class="k-empty">${escapeHtml(t("无用户数据表", "No user tables"))}</div>`;
+          return;
+        }
+        tableList.innerHTML = state.tables
+          .map((tbl) => {
+            const selected = tbl.name === state.selectedTable ? " is-selected" : "";
+            const count = tbl.rowCount == null ? tbl.type : `${tbl.rowCount}`;
+            return `<div class="k-row${selected}" data-table="${escapeHtml(tbl.name)}" title="${escapeHtml(tbl.name)}">
+            <span class="k-row-label">${escapeHtml(tbl.name)}</span>
+            <span class="k-row-meta">${escapeHtml(count)}</span>
+          </div>`;
+          })
+          .join("");
+        tableList.querySelectorAll("[data-table]").forEach((el) => {
+          el.addEventListener("click", () => {
+            const tbl = el.getAttribute("data-table");
+            state.selectedTable = tbl;
+            sqlInput.value = `SELECT * FROM "${tbl.replace(/"/g, '""')}" LIMIT 50`;
+            state.sql = sqlInput.value;
+            renderTables();
+            runQuery();
+          });
+        });
+      }
+
+      function renderResultArea() {
+        if (state.resultError) {
+          const heading =
+            state.resultError.kind === "error"
+              ? t("查询出错", "Query Error")
+              : t("查询失败", "Query Failed");
+          resultWrap.innerHTML = `<div class="k-empty"><div class="k-empty-title">${escapeHtml(heading)}</div>${escapeHtml(state.resultError.detail || "")}</div>`;
+          return;
+        }
+        if (state.lastResult) {
+          renderResult(state.lastResult);
+          return;
+        }
+        resultWrap.innerHTML = `<div class="k-empty">${escapeHtml(t("点击左侧数据表或输入 SELECT 查询", "Click a table on the left or enter a SELECT query"))}</div>`;
+      }
+
+      async function runQuery() {
+        const sql = sqlInput.value.trim();
+        state.sql = sql;
+        if (!state.dbPath || !sql) return;
+        setStatus({ kind: "querying" });
+        try {
+          const res = await window.kiko.mcp.call("query_readonly", {
+            path: state.dbPath,
+            sql,
+          });
+          const data = parseMcpData(res);
+          if (res && res.isError) {
+            state.lastResult = null;
+            state.resultError = { kind: "error", detail: (data && data.text) || "" };
+            renderResultArea();
+            setStatus({ kind: "query_error" });
+            return;
+          }
+          state.resultError = null;
+          state.lastResult = data;
+          renderResultArea();
+          setStatus({ kind: "rows", count: data.rowCount, truncated: Boolean(data.truncated) });
+        } catch (err) {
+          state.lastResult = null;
+          state.resultError = { kind: "failed", detail: err.message || String(err) };
+          renderResultArea();
+          setStatus({ kind: "query_failed" });
+        }
+      }
+
+      function renderResult(data) {
+        if (!data || !data.columns || !data.columns.length) {
+          resultWrap.innerHTML = `<div class="k-empty">${escapeHtml(t("查询无返回列", "Query returned no columns"))}</div>`;
+          return;
+        }
+        const head = data.columns.map((c) => `<th>${escapeHtml(c)}</th>`).join("");
+        const body = (data.rows || [])
+          .map((r) => `<tr>${r.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`)
+          .join("");
+        resultWrap.innerHTML = `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+      }
+
+      function buildSummaryMarkdown() {
+        const db = state.dbPath || t("(未选数据库)", "(no database selected)");
+        const sql = sqlInput.value.trim() || t("(无 SQL)", "(no SQL)");
+        let text = t(
+          `SQLite 检查器（${db}）\n\`\`\`sql\n${sql}\n\`\`\``,
+          `SQLite Inspector (${db})\n\`\`\`sql\n${sql}\n\`\`\``,
+        );
+        if (state.lastResult && state.lastResult.columns) {
+          text += t(
+            `\n返回 ${state.lastResult.rowCount} 行，列：${state.lastResult.columns.join(", ")}`,
+            `\nReturned ${state.lastResult.rowCount} row(s), columns: ${state.lastResult.columns.join(", ")}`,
+          );
+        }
+        return text;
+      }
+
+      async function sendDraft() {
+        const res = await window.kiko.chat.insertDraft({ text: buildSummaryMarkdown() });
+        showToast(
+          res && res.copiedToClipboard
+            ? t("已复制到剪贴板（独立运行）", "Copied to clipboard (standalone)")
+            : t("已填入左侧草稿框", "Inserted into chat draft"),
+        );
+      }
+
+      async function askAi() {
+        await window.kiko.chat.sendMessage({
+          prompt: t(
+            `请结合以下 SQLite 查询结果分析表结构与潜在索引优化建议：\n\n${buildSummaryMarkdown()}`,
+            `Analyze the table schema and potential index optimizations based on this SQLite query result:\n\n${buildSummaryMarkdown()}`,
+          ),
+          target: "active",
+        });
+      }
+
+      async function addAnnotation() {
+        if (state.capabilities.annotations === false) {
+          showToast(t("当前宿主不支持批注", "Current host does not support annotations"), true);
+          return;
+        }
+        if (!state.dbPath) {
+          showToast(t("请先选择数据库", "Select a database first"), true);
+          return;
+        }
+        const itemId = state.selectedTable || state.dbPath;
+        await window.kiko.annotations.create({
+          itemId,
+          label: `${state.dbPath}${state.selectedTable ? " · " + state.selectedTable : ""}`,
+          quote: sqlInput.value.trim() || state.dbPath,
+          comment: t(
+            `请检查 SQLite ${itemId} 的表结构与查询结果`,
+            `Please review SQLite ${itemId} schema and query results`,
+          ),
+          deepLink: `kiko://plugin/sqlite-inspector?file=${encodeURIComponent(state.dbPath)}`,
+        });
+        showToast(t("已添加到统一批注中心", "Added to Annotations"));
+      }
+
+      dbSelect.addEventListener("change", () => {
+        if (dbSelect.value) loadTables(dbSelect.value);
+      });
+      runBtn.addEventListener("click", runQuery);
+      askBtn.addEventListener("click", () => guarded(askAi));
+
+      window.__kikoDehydrate = () => ({
+        dbPath: state.dbPath,
+        selectedTable: state.selectedTable,
+        sql: sqlInput.value,
+      });
+      window.__kikoHydrate = (snap) => {
+        if (!snap) return;
+        if (snap.dbPath) state.dbPath = snap.dbPath;
+        if (snap.selectedTable) state.selectedTable = snap.selectedTable;
+        if (snap.sql) sqlInput.value = snap.sql;
+      };
+
+      applyStaticLocale();
+
+      if (window.kiko) {
+        window.kiko.onPush((payload) => {
+          if (!payload) return;
+          const raw = typeof payload.text === "string" ? payload.text.trim() : "";
+          if (raw) {
+            const fenced = raw.match(/```(?:sql|sqlite)?\s*([\s\S]*?)```/i);
+            const extracted = fenced && fenced[1] ? fenced[1].trim() : raw;
+            sqlInput.value = extracted;
+            state.sql = extracted;
+          }
+          const srcLabel = payload.filePath
+            ? `${payload.filePath}${payload.startLine ? ":" + payload.startLine : ""}`
+            : payload.source || t("宿主", "Host");
+          showToast(
+            t(`已接收投递片段（来源：${srcLabel}）`, `Received pushed snippet (from ${srcLabel})`),
+          );
+          if (window.kiko.ui && typeof window.kiko.ui.clearBadge === "function") {
+            window.kiko.ui.clearBadge().catch(() => {});
+          }
+        });
+        const handleHostAction = (actionId) => {
+          if (actionId === "refresh") scanDatabases();
+          else if (actionId === "send_draft") guarded(sendDraft);
+          else if (actionId === "annotate") guarded(addAnnotation);
+        };
+        window.kiko.onTopbarAction(handleHostAction);
+        if (typeof window.kiko.onDockMenuAction === "function") {
+          window.kiko.onDockMenuAction(handleHostAction);
+        }
+        window.kiko.mcp.onEvent((ev) => {
+          if (ev && ev.eventType === "query_completed" && ev.payload) {
+            showToast(
+              t(
+                `Agent 查询完成：${ev.payload.path} (${ev.payload.rowCount} 行)`,
+                `Agent query completed: ${ev.payload.path} (${ev.payload.rowCount} row(s))`,
+              ),
+            );
+          }
+        });
+        const handleContext = (ctx, isInitial = false) => {
+          if (!ctx) return;
+          applyLocale(ctx.locale);
+          applyCapabilities(ctx);
+          const nextCwd = ctx.cwd || "";
+          const fileParam = ctx.openedFile || "";
+          const shouldScan =
+            isInitial ||
+            (nextCwd && nextCwd !== state.cwd) ||
+            (fileParam && fileParam !== state.lastOpenedFile);
+          state.cwd = nextCwd;
+          if (fileParam) state.lastOpenedFile = fileParam;
+          if (shouldScan) {
+            scanDatabases(fileParam || undefined);
+          }
+        };
+        window.kiko.context.onChange((ctx) => handleContext(ctx, false));
+        window.kiko.context.get().then((ctx) => handleContext(ctx, true));
+      }
+    </script>
+  </body>
+</html>

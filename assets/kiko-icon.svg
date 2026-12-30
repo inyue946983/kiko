@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 256 256" fill="none">
+  <title>Kiko 黑底白线歪头小狗应用图标</title>
+  <defs>
+    <linearGradient id="kiko-bg" x1="128" y1="8" x2="128" y2="248" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E2022"/>
+      <stop offset="52%" stop-color="#111214"/>
+      <stop offset="100%" stop-color="#08090A"/>
+    </linearGradient>
+    <radialGradient id="kiko-sheen" cx="128" cy="30" r="168" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.09"/>
+      <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0.015"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="kiko-rim" x1="128" y1="8" x2="128" y2="248" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.18"/>
+      <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.10"/>
+    </linearGradient>
+    <mask id="kiko-app-glyph" x="0" y="0" width="256" height="256" maskUnits="userSpaceOnUse" style="mask-type:luminance">
+      <rect width="256" height="256" fill="#000"/>
+      <g transform="translate(128 130) scale(0.80) translate(-128 -128)">
+        <g transform="translate(0 -1) rotate(-7 128 132)" stroke="#FFF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M78 86C61 83 47 94 41 108C35 117 30 130 35 139C29 151 36 163 48 166C56 177 71 173 79 162L93 113L78 86Z"/>
+          <path d="M180 87C197 85 212 98 218 112C226 121 230 132 224 141C230 153 222 166 211 167C204 178 189 172 180 161L165 114L180 87Z"/>
+          <path d="M72 107C70 85 85 71 107 67C103 60 105 53 112 49C113 57 120 61 127 62C126 51 132 46 139 47C134 55 140 62 148 66C173 65 193 81 193 105C202 111 205 123 200 133C208 142 205 154 197 159C200 171 190 182 178 183C170 199 151 207 131 207C109 210 90 202 81 188C66 186 57 177 60 166C49 158 51 145 58 138C51 126 57 113 72 107Z" fill="#000"/>
+          <ellipse cx="100" cy="126" rx="11" ry="12" fill="#FFF" stroke="none"/>
+          <ellipse cx="160" cy="126" rx="11" ry="12" fill="#FFF" stroke="none"/>
+          <path d="M119 146C124 142 136 142 141 146C146 151 138 158 131 160C123 158 114 151 119 146Z" fill="#FFF" stroke="none"/>
+          <path d="M109 166C118 173 123 171 131 166C140 173 148 172 155 165C154 183 145 193 132 194C118 193 110 182 109 166Z" fill="#FFF" stroke-width="5"/>
+          <path d="M131 158V166" stroke-width="8"/>
+          <path d="M120 177C125 173 137 173 143 177L143 185C142 198 119 198 118 185L118 181C118 179 119 178 120 177Z" fill="#000" stroke="none"/>
+        </g>
+      </g>
+    </mask>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="55" fill="url(#kiko-bg)"/>
+  <rect x="8" y="8" width="240" height="240" rx="55" fill="url(#kiko-sheen)"/>
+  <rect x="8.9" y="8.9" width="238.2" height="238.2" rx="54.1" stroke="url(#kiko-rim)" stroke-width="1.8"/>
+  <rect x="0" y="0" width="256" height="256" fill="#FFFFFF" mask="url(#kiko-app-glyph)"/>
+</svg>

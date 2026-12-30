@@ -1,0 +1,498 @@
+/*
+ * Kiko plugin kit — `.k-*` components built on the host `--kiko-*` tokens.
+ * Injected by every plugin host right after the token sheet; do not copy or <link> it.
+ * Override per plugin with your own (later) rules; never redefine `--kiko-*` tokens.
+ *
+ * State convention: `.is-active` / `.is-selected` or the matching ARIA attribute.
+ * Tone modifiers (`.k-tone-danger|success|warning`) apply to badge, notice, toast.
+ */
+
+[class^="k-"][hidden],
+[class*=" k-"][hidden] {
+  display: none !important;
+}
+
+/* ---- Base & text ---- */
+.k-root {
+  margin: 0;
+  background: var(--kiko-bg);
+  color: var(--kiko-fg);
+  font-family: var(--kiko-font-sans);
+  font-size: var(--kiko-font-size);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+.k-mono {
+  font-family: var(--kiko-font-mono);
+  font-size: var(--kiko-font-size-mono);
+}
+.k-muted {
+  color: var(--kiko-fg-muted);
+}
+.k-subtle {
+  color: var(--kiko-fg-subtle);
+}
+.k-meta {
+  color: var(--kiko-fg-muted);
+  font-size: var(--kiko-font-size-sm);
+}
+.k-truncate {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.k-spacer {
+  flex: 1 1 auto;
+}
+.k-divider {
+  flex: none;
+  height: 1px;
+  margin: 0;
+  border: 0;
+  background: var(--kiko-border);
+}
+
+/* ---- Sub-bar (30px) ---- */
+.k-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: var(--kiko-bar-height);
+  padding: 0 8px;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--kiko-border);
+  background: var(--kiko-bg);
+  font-size: var(--kiko-font-size);
+}
+.k-bar-title {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- Segmented tabs (native XSmall: 2px track, 20px pill) ---- */
+.k-tabs {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--kiko-radius-micro);
+  background: var(--kiko-tab-track);
+}
+.k-tab {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: calc(20px * var(--kiko-scale));
+  padding: 0 6px;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: var(--kiko-radius-tiny);
+  background: transparent;
+  color: var(--kiko-fg-muted);
+  font: inherit;
+  font-size: var(--kiko-font-size);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.k-tab:hover {
+  background: var(--kiko-hover);
+  color: var(--kiko-fg);
+}
+.k-tab.is-active,
+.k-tab[aria-selected="true"] {
+  border-color: var(--kiko-tab-active-border);
+  background: var(--kiko-tab-active);
+  color: var(--kiko-fg);
+}
+
+/* ---- Section header & rows (26px) ---- */
+.k-section-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--kiko-row-height);
+  padding: 0 8px;
+  box-sizing: border-box;
+  color: var(--kiko-fg-muted);
+  font-size: var(--kiko-font-size);
+  font-weight: 600;
+  user-select: none;
+}
+.k-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: var(--kiko-row-height);
+  padding: 0 8px;
+  box-sizing: border-box;
+  border-radius: var(--kiko-radius-micro);
+  color: var(--kiko-fg);
+  font-size: var(--kiko-font-size);
+  white-space: nowrap;
+  cursor: default;
+}
+.k-row:hover {
+  background: var(--kiko-hover);
+}
+.k-row.is-selected,
+.k-row[aria-selected="true"] {
+  background: var(--kiko-selected);
+}
+.k-row-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.k-row-meta {
+  flex: none;
+  color: var(--kiko-fg-subtle);
+  font-size: var(--kiko-font-size-sm);
+}
+/* Trailing actions overlay the row end on hover/focus only (no reflow). */
+.k-row-actions {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: flex;
+  gap: 2px;
+  background: inherit;
+  transform: translateY(-50%);
+  visibility: hidden;
+}
+.k-row:hover .k-row-actions,
+.k-row:focus-within .k-row-actions {
+  visibility: visible;
+}
+
+/* ---- Buttons ---- */
+.k-btn {
+  appearance: none;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: var(--kiko-control-xs);
+  padding: 0 10px;
+  box-sizing: border-box;
+  border: 1px solid var(--kiko-border-strong);
+  border-radius: var(--kiko-radius-micro);
+  background: var(--kiko-control-bg);
+  color: var(--kiko-fg);
+  font: inherit;
+  font-size: var(--kiko-font-size);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.k-btn:hover {
+  background: var(--kiko-hover);
+}
+.k-btn:active {
+  background: var(--kiko-selected);
+}
+.k-btn-sm {
+  height: var(--kiko-control-sm);
+  padding: 0 12px;
+  font-size: calc(13px * var(--kiko-scale));
+}
+.k-btn-primary,
+.k-btn-primary:hover,
+.k-btn-primary:active {
+  border-color: var(--kiko-accent);
+  background: var(--kiko-accent);
+  color: var(--kiko-accent-fg);
+}
+.k-btn-primary:hover {
+  opacity: 0.88;
+}
+.k-btn-ghost {
+  padding: 0 8px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--kiko-fg-muted);
+}
+.k-btn-ghost:hover {
+  color: var(--kiko-fg);
+}
+.k-btn-danger {
+  color: var(--kiko-danger);
+}
+.k-btn-danger:hover {
+  background:
+    linear-gradient(var(--kiko-danger-tint), var(--kiko-danger-tint)), var(--kiko-control-bg);
+}
+.k-icon-btn {
+  appearance: none;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: calc(24px * var(--kiko-scale));
+  height: calc(24px * var(--kiko-scale));
+  padding: 0;
+  border: 0;
+  border-radius: var(--kiko-radius-micro);
+  background: transparent;
+  color: var(--kiko-fg-muted);
+  cursor: pointer;
+}
+.k-icon-btn:hover {
+  background: var(--kiko-hover);
+  color: var(--kiko-fg);
+}
+.k-icon-btn.is-active,
+.k-icon-btn[aria-pressed="true"] {
+  background: var(--kiko-selected);
+  color: var(--kiko-fg);
+}
+.k-icon-btn svg {
+  width: calc(14px * var(--kiko-scale));
+  height: calc(14px * var(--kiko-scale));
+}
+.k-btn:disabled,
+.k-icon-btn:disabled,
+.k-tab:disabled,
+.k-switch:disabled,
+.k-btn[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+  pointer-events: none;
+}
+.k-btn:focus-visible,
+.k-icon-btn:focus-visible,
+.k-tab:focus-visible,
+.k-switch:focus-visible,
+.k-row:focus-visible,
+.k-menu-item:focus-visible {
+  outline: 1px solid var(--kiko-fg-subtle);
+  outline-offset: 1px;
+}
+
+/* ---- Inputs ---- */
+.k-input,
+.k-select,
+.k-textarea {
+  min-width: 0;
+  height: var(--kiko-control-xs);
+  padding: 0 8px;
+  box-sizing: border-box;
+  border: 1px solid var(--kiko-border-strong);
+  border-radius: var(--kiko-radius-micro);
+  outline: none;
+  background-color: var(--kiko-control-bg);
+  color: var(--kiko-fg);
+  font: inherit;
+  font-size: var(--kiko-font-size);
+}
+.k-textarea {
+  height: auto;
+  padding: 6px 8px;
+  line-height: 1.45;
+  resize: vertical;
+}
+.k-input::placeholder,
+.k-textarea::placeholder {
+  color: var(--kiko-placeholder);
+}
+.k-input:focus,
+.k-select:focus,
+.k-textarea:focus {
+  border-color: var(--kiko-fg-subtle);
+}
+.k-select {
+  appearance: none;
+  padding-right: 22px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--kiko-fg-muted) 50%),
+    linear-gradient(135deg, var(--kiko-fg-muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 12px) 50%,
+    calc(100% - 8px) 50%;
+  background-size: 4px 4px;
+  background-repeat: no-repeat;
+}
+
+/* ---- Switch (34×20): <input type="checkbox" role="switch" class="k-switch"> ---- */
+.k-switch {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: calc(34px * var(--kiko-scale));
+  height: calc(20px * var(--kiko-scale));
+  margin: 0;
+  border: 1px solid var(--kiko-border-strong);
+  border-radius: 999px;
+  background: var(--kiko-selected);
+  cursor: pointer;
+}
+.k-switch::before {
+  content: "";
+  position: absolute;
+  top: calc(2px * var(--kiko-scale));
+  left: calc(2px * var(--kiko-scale));
+  width: calc(14px * var(--kiko-scale));
+  height: calc(14px * var(--kiko-scale));
+  border-radius: 50%;
+  background: var(--kiko-fg-subtle);
+  transition: transform 0.12s ease;
+}
+.k-switch:checked {
+  border-color: var(--kiko-accent);
+  background: var(--kiko-accent);
+}
+.k-switch:checked::before {
+  background: var(--kiko-accent-fg);
+  transform: translateX(calc(14px * var(--kiko-scale)));
+}
+
+/* ---- Empty state ---- */
+.k-empty {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px 16px;
+  box-sizing: border-box;
+  color: var(--kiko-fg-muted);
+  font-size: var(--kiko-font-size);
+  text-align: center;
+}
+.k-empty-title {
+  color: var(--kiko-fg);
+  font-weight: 600;
+}
+
+/* ---- Floating surfaces (radius 10, shadow) ---- */
+.k-popover,
+.k-menu,
+.k-toast,
+.k-notice {
+  box-sizing: border-box;
+  border: 1px solid var(--kiko-border-strong);
+  border-radius: var(--kiko-radius-menu);
+  background:
+    linear-gradient(var(--k-tone-tint, transparent), var(--k-tone-tint, transparent)),
+    var(--kiko-surface-floating);
+  box-shadow: var(--kiko-shadow-menu);
+  color: var(--kiko-fg);
+  font-size: var(--kiko-font-size);
+}
+.k-popover,
+.k-menu {
+  position: absolute;
+  z-index: 1000;
+  padding: 4px;
+}
+.k-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 160px;
+}
+.k-menu-item {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: var(--kiko-row-height);
+  padding: 0 8px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: var(--kiko-radius-micro);
+  background: transparent;
+  color: var(--kiko-fg);
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.k-menu-item:hover,
+.k-menu-item.is-active {
+  background: var(--kiko-hover);
+}
+.k-menu-item.is-selected,
+.k-menu-item[aria-checked="true"] {
+  background: var(--kiko-selected);
+}
+.k-menu-item-danger {
+  color: var(--kiko-danger);
+}
+.k-menu-separator {
+  height: 1px;
+  margin: 2px 4px;
+  background: var(--kiko-border);
+}
+/* Feedback floats above content; never insert it into the document flow. */
+.k-toast {
+  position: fixed;
+  z-index: 2147483000;
+  bottom: 16px;
+  left: 50%;
+  max-width: min(420px, calc(100vw - 24px));
+  padding: 6px 10px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.k-notice {
+  position: fixed;
+  z-index: 2147483000;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: min(360px, calc(100vw - 16px));
+  padding: 6px 10px;
+}
+.k-notice-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.k-notice-title {
+  color: var(--k-tone, var(--kiko-fg));
+  font-weight: 600;
+}
+
+/* ---- Read-only badge & tones ---- */
+.k-badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: calc(18px * var(--kiko-scale));
+  padding: 0 6px;
+  border-radius: var(--kiko-radius-micro);
+  background: var(--k-tone-tint, var(--kiko-surface2));
+  color: var(--k-tone, var(--kiko-fg-muted));
+  font-size: var(--kiko-font-size-sm);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.k-tone-danger {
+  --k-tone: var(--kiko-danger);
+  --k-tone-tint: var(--kiko-danger-tint);
+}
+.k-tone-success {
+  --k-tone: var(--kiko-success);
+  --k-tone-tint: var(--kiko-success-tint);
+}
+.k-tone-warning {
+  --k-tone: var(--kiko-warning);
+  --k-tone-tint: var(--kiko-warning-tint);
+}

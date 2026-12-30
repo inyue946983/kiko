@@ -1,0 +1,250 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Kiko Plugin Manifest (v1)",
+  "description": "Manifest contract for Kiko plugins (kiko-plugin.json, schemaVersion: 1).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "name", "version", "description", "author", "icon"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "id": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9]))*[a-z0-9]$",
+      "description": "2-64 char lowercase kebab-case plugin identifier (cannot collide with core reserved IDs)."
+    },
+    "name": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+    },
+    "description": { "type": "string", "minLength": 1, "maxLength": 280 },
+    "author": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "icon": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Built-in KikoIcon short name (e.g. 'puzzle', 'database') or package-relative monochrome <=16KB .svg path."
+    },
+    "scope": {
+      "type": "string",
+      "enum": ["workspace", "global"],
+      "default": "workspace"
+    },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "workspace:read": { "type": "boolean", "default": false },
+        "workspace:write": { "type": "boolean", "default": false },
+        "annotations": { "type": "boolean", "default": false },
+        "code_intel:read": { "type": "boolean", "default": false },
+        "hooks": { "type": "boolean", "default": false },
+        "dialog": { "type": "boolean", "default": false },
+        "network": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": []
+        },
+        "vault": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Controlled Vault Bridge L2 permission. Strictly forbids 'card'.",
+          "properties": {
+            "kinds": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": ["login", "api", "ssh", "database", "env", "note"]
+              },
+              "default": []
+            },
+            "exec": { "type": "boolean", "default": false },
+            "resolve": { "type": "boolean", "default": false }
+          },
+          "allOf": [
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "properties": { "exec": { "const": true } },
+                    "required": ["exec"]
+                  },
+                  {
+                    "properties": { "resolve": { "const": true } },
+                    "required": ["resolve"]
+                  }
+                ]
+              },
+              "then": {
+                "required": ["kinds"],
+                "properties": {
+                  "kinds": { "minItems": 1 }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "ui": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entry"],
+      "properties": {
+        "entry": { "type": "string", "pattern": "\\.html?$" },
+        "fileAssociations": {
+          "type": "array",
+          "maxItems": 64,
+          "items": { "type": "string", "pattern": "^\\.[a-z0-9][a-z0-9._-]*$" }
+        },
+        "topbarActions": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "label", "icon"],
+            "properties": {
+              "id": { "type": "string" },
+              "label": { "type": "string", "minLength": 1, "maxLength": 64 },
+              "icon": { "type": "string" }
+            }
+          }
+        },
+        "dockMenu": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "label"],
+            "properties": {
+              "id": { "type": "string" },
+              "label": { "type": "string", "minLength": 1, "maxLength": 64 }
+            }
+          }
+        },
+        "acceptsPush": { "type": "boolean", "default": false },
+        "csp": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "wasmUnsafeEval": { "type": "boolean", "default": false },
+            "workerBlob": { "type": "boolean", "default": false }
+          }
+        }
+      }
+    },
+    "mcp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["command"],
+      "properties": {
+        "requiresBins": { "type": "array", "items": { "type": "string" } },
+        "command": { "type": "string", "minLength": 1 },
+        "args": { "type": "array", "items": { "type": "string" } },
+        "platforms": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "command": { "type": "string" },
+              "args": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "secretEnv": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
+    "skills": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "settings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "type", "label"],
+        "properties": {
+          "key": { "type": "string" },
+          "type": { "type": "string", "enum": ["boolean", "string", "number", "select", "secret"] },
+          "label": { "type": "string", "minLength": 1 },
+          "description": { "type": "string" },
+          "default": {},
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["value", "label"],
+              "properties": {
+                "value": { "type": "string" },
+                "label": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "contextProviders": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label"],
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" },
+          "description": { "type": "string" },
+          "placeholder": { "type": "string" }
+        }
+      }
+    },
+    "commands": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label"],
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" },
+          "description": { "type": "string" },
+          "argumentHint": { "type": "string" }
+        }
+      }
+    },
+    "hooks": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["before_turn", "after_turn", "workspace_created", "file_saved"]
+      }
+    },
+    "dev": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "build": { "type": "string" },
+        "devUrl": {
+          "type": "string",
+          "description": "Loopback dev server URL (http://127.0.0.1:<port> or http://localhost:<port>) proxied during development."
+        },
+        "packIgnore": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    }
+  }
+}

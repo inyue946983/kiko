@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "id": "sqlite-inspector",
+  "name": "SQLite 检查器",
+  "version": "1.0.2",
+  "description": "浏览当前工作区 SQLite 数据库表结构、执行只读 SQL 查询，并与左侧 AI 会话及统一批注协同。",
+  "author": "Kiko Official",
+  "icon": "database",
+  "scope": "workspace",
+  "permissions": {
+    "workspace:read": true,
+    "workspace:write": false,
+    "annotations": true,
+    "code_intel:read": false,
+    "hooks": false,
+    "dialog": false,
+    "network": []
+  },
+  "ui": {
+    "entry": "ui/index.html",
+    "fileAssociations": [".sqlite", ".db", ".sqlite3"],
+    "acceptsPush": true,
+    "topbarActions": [
+      { "id": "refresh", "label": "刷新数据库", "icon": "refresh" },
+      { "id": "send_draft", "label": "填入草稿", "icon": "copy" },
+      { "id": "annotate", "label": "添加批注", "icon": "message-square" }
+    ],
+    "dockMenu": [
+      { "id": "refresh", "label": "刷新数据库" },
+      { "id": "send_draft", "label": "填入草稿" },
+      { "id": "annotate", "label": "添加批注" }
+    ]
+  },
+  "mcp": {
+    "requiresBins": ["python3"],
+    "command": "python3",
+    "args": ["${PLUGIN_DIR}/mcp/server.py"],
+    "platforms": {},
+    "secretEnv": {}
+  },
+  "skills": ["skills/sqlite-inspector"],
+  "contextProviders": [
+    {
+      "id": "sqlite-schema",
+      "label": "SQLite 表结构",
+      "description": "引用工作区 SQLite 数据库与建表 DDL"
+    }
+  ],
+  "commands": [
+    {
+      "id": "sqlite-inspect",
+      "label": "检查 SQLite 数据库",
+      "description": "扫描并汇总当前工作区 SQLite 表结构",
+      "argumentHint": "[db-path]"
+    }
+  ],
+  "dev": {
+    "packIgnore": ["tests/**", "*.pyc", ".venv/**"]
+  },
+  "settings": [
+    {
+      "key": "max_rows",
+      "type": "number",
+      "label": "单次查询最大返回行数",
+      "description": "保护内存与界面渲染上限（10–2000）",
+      "default": 200
+    },
+    {
+      "key": "export_format",
+      "type": "select",
+      "label": "草稿导出格式",
+      "default": "markdown",
+      "options": [
+        { "value": "markdown", "label": "Markdown 表格" },
+        { "value": "json", "label": "JSON" },
+        { "value": "csv", "label": "CSV" }
+      ]
+    },
+    {
+      "key": "auto_scan",
+      "type": "boolean",
+      "label": "打开面板时自动扫描工作区数据库",
+      "default": true
+    }
+  ]
+}

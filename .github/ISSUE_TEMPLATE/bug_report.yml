@@ -1,0 +1,56 @@
+name: Bug Report
+description: Report a bug or unexpected behavior in Kiko Desktop, CLI, Daemon, or official plugins.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue!
+        Tip: In Kiko Desktop, go to **Settings → About & Updates → Export Diagnostics** to generate a sanitized `.zip` bundle (no API keys, vault secrets, or chat histories included).
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Briefly describe what went wrong and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Minimal steps to trigger the issue.
+      placeholder: |
+        1. Open workspace ...
+        2. Run ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Kiko version & channel
+      placeholder: "e.g. 1.0.2-beta.3 (Beta)"
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: OS & architecture
+      placeholder: "e.g. macOS 15.4 (Apple Silicon) / Linux x64 remote daemon"
+    validations:
+      required: true
+  - type: input
+    id: provider
+    attributes:
+      label: Agent provider (if applicable)
+      placeholder: "e.g. Claude Code 1.x, Codex, Antigravity, OpenCode, OMP"
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: Diagnostics, logs, or screenshots
+      description: Attach your sanitized diagnostics `.zip`, screenshots, or relevant log excerpts.
+    validations:
+      required: false

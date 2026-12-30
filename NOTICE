@@ -1,0 +1,33 @@
+Kiko — Third-Party Open Source Notices
+
+Kiko incorporates open-source software created by the community. These
+components retain their respective copyright notices and open-source licenses:
+
+1. GPUI & GPUI Kit (gpui, gpui-base, gpui-component)
+   - gpui by Zed Industries, Inc. (https://github.com/zed-industries/zed)
+   - gpui-kit / gpui-base / gpui-component by Longbridge (https://github.com/longbridge/gpui-kit)
+   - Licensed under the Apache License, Version 2.0.
+
+2. Alacritty Terminal (alacritty_terminal)
+   - Copyright Alacritty Contributors (https://github.com/alacritty/alacritty)
+   - Licensed under the Apache License, Version 2.0.
+
+3. Chromium Embedded Framework (CEF)
+   - Copyright (c) Marshall A. Greenblatt; Portions Copyright (c) Google Inc.
+     and The Chromium Authors (https://bitbucket.org/chromiumembedded/cef)
+   - Licensed under the BSD-3-Clause License and Chromium component licenses
+     (bundled in Contents/Resources/CEF-LICENSE.txt and CEF-CREDITS.html).
+
+4. Peekaboo & AXorcist
+   - Copyright Peter Steinberger and contributors
+   - Licensed under the MIT License (bundled in Contents/Resources/licenses/computer/).
+
+5. MingCute Icons
+   - Copyright MingCute Design (https://github.com/mingcute-design/mingcute-icons)
+   - Licensed under the Apache License, Version 2.0.
+
+6. Additional Rust, Swift & Web Ecosystem Libraries
+   - Includes tokio, hyper, reqwest, tokio-tungstenite, ring, rustls, rusqlite
+     (SQLite), serde, tree-sitter, lsp-types, pulldown-cmark, calamine, wry,
+     and excalidraw, each governed by its respective permissive license
+     (Apache-2.0, MIT, BSD, ISC, or Public Domain).

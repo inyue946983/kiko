@@ -1,0 +1,53 @@
+{
+  "$schema": "../../schema/kiko-plugin.schema.json",
+  "schemaVersion": 1,
+  "id": "todo-radar",
+  "name": "TODO Radar",
+  "version": "0.1.0",
+  "description": "Minimal starter plugin that scans workspace TODO/FIXME comments, exposes an MCP tool and @ context provider, and inserts findings into Kiko chat.",
+  "author": "Kiko Examples",
+  "icon": "search",
+  "scope": "workspace",
+  "permissions": {
+    "workspace:read": true,
+    "workspace:write": false,
+    "annotations": false,
+    "code_intel:read": false,
+    "hooks": false,
+    "dialog": false,
+    "network": []
+  },
+  "ui": {
+    "entry": "ui/index.html",
+    "topbarActions": [
+      { "id": "refresh", "label": "Rescan", "icon": "refresh" },
+      { "id": "send_draft", "label": "Insert Draft", "icon": "copy" }
+    ]
+  },
+  "mcp": {
+    "requiresBins": ["python3"],
+    "command": "python3",
+    "args": ["${PLUGIN_DIR}/mcp/server.py"],
+    "platforms": {},
+    "secretEnv": {}
+  },
+  "contextProviders": [
+    {
+      "id": "todos",
+      "label": "Workspace TODOs",
+      "description": "Reference TODO/FIXME comments found in the current workspace"
+    }
+  ],
+  "settings": [
+    {
+      "key": "max_results",
+      "type": "number",
+      "label": "Max scan results",
+      "description": "Upper bound on returned matches (10–200)",
+      "default": 50
+    }
+  ],
+  "dev": {
+    "packIgnore": ["README.md", "__pycache__/**", "*.pyc"]
+  }
+}

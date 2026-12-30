@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Official Documentation
+    url: https://kiko.ainyue.com/docs
+    about: Read installation guides, workflow docs, and troubleshooting tips.
+  - name: Web Feedback Portal (Attachments & Private Reports)
+    url: https://kiko.ainyue.com/feedback
+    about: Submit feedback with screenshots/recordings or report security issues privately.
