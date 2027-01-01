@@ -11,14 +11,14 @@ Both tracks are signed with the same offline Ed25519 signing key and verified ag
 
 ## Release Tag Layout
 
-| Tag                | Purpose                    | Typical Assets                                               |
-| ------------------ | -------------------------- | ------------------------------------------------------------ |
-| `v<version>`       | macOS Desktop release      | `Kiko.dmg`, `Kiko.zip`, `SHA256SUMS`                         |
-| `updates-stable`   | Signed Stable desktop feed | `stable.json`                                                |
-| `updates-beta`     | Signed Beta desktop feed   | `beta.json`                                                  |
-| `daemon-stable`    | Stable Linux remote daemon | `kiko-daemon-linux-{x64,arm64}.tar.gz`, `daemon-stable.json` |
-| `daemon-beta`      | Beta Linux remote daemon   | `kiko-daemon-linux-{x64,arm64}.tar.gz`, `daemon-beta.json`   |
-| `plugins-registry` | Official plugin catalog    | `<plugin-id>-<version>.tar.gz`, `registry.json`              |
+| Tag                | Purpose                    | Typical Assets                                                         |
+| ------------------ | -------------------------- | ---------------------------------------------------------------------- |
+| `v<version>`       | macOS Desktop release      | `Kiko.dmg`, `Kiko.zip`, `SHA256SUMS`                                   |
+| `updates-stable`   | Signed Stable desktop feed | `stable.json`                                                          |
+| `updates-beta`     | Signed Beta desktop feed   | `beta.json`                                                            |
+| `daemon-stable`    | Stable Linux remote daemon | `kiko-daemon-<version>-linux-{x64,arm64}.tar.gz`, `daemon-stable.json` |
+| `daemon-beta`      | Beta Linux remote daemon   | `kiko-daemon-<version>-linux-{x64,arm64}.tar.gz`, `daemon-beta.json`   |
+| `plugins-registry` | Official plugin catalog    | `<plugin-id>-<version>.tar.gz`, `registry.json`                        |
 
 ## 1. Verify SHA-256 Checksums
 

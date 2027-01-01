@@ -25,33 +25,17 @@
 
 ## Why Kiko
 
-### Let each agent do what it does best — keep collaboration and context in your hands
+Different coding agents excel at different tasks, but each keeps its history isolated and risks clobbering shared working trees when run side by side. Kiko gives your local native agents a single workbench while keeping **context, directory boundaries, diff review, and annotations** under your control:
 
-Agents built by different vendors each have their own strengths, and whoever leads today may be overtaken tomorrow. CLI is just their most common shape right now—the form will keep changing, but one thing won't: for a long time, you won't rely on just one agent.
-
-The problem is that every agent locks its history inside its own silo. Switching tools means explaining the whole background all over again, while running two at once risks clobbering the same working directory.
-
-Kiko doesn't try to reinvent those agents. It gives them a shared workbench—each native agent runs at full strength, while **your context, isolated directories, diff reviews, and annotations** stay under your control:
-
-- **Parallel work without collisions**: Isolated Git Worktrees let different agents explore approaches side by side without overwriting each other.
-- **Mid-task handoffs without starting over**: Hit a wall or a usage limit? Switch to another agent in place with your curated context intact.
-- **One place to review the whole picture**: No matter which agent wrote the code, diff review, inline annotations, and multi-agent coordination happen in one workspace.
-
-### Less is more: lighten the load on models, keep the core lean
-
-As models get stronger and produce faster, subtraction matters more than ever. Piling on redundant tools, endlessly growing chat histories, and cluttered controls only distracts models and exhausts people.
-
-Kiko goes the opposite way—do less of what doesn't matter, and polish the core until it feels right:
-
-- **Keep models focused**: Avoid injecting duplicate tools or dumping full long histories; enforce clear directory boundaries so agents stay lightweight and on track.
-- **Trim model output**: Edit AI replies in place, exclude noisy turns from context, and compress verbose tool traces into summaries so only clean signal carries into the next turn.
-- **Keep the core restrained**: Reserve the built-in core for high-frequency daily work; move secondary tools into installable, uninstallable plugins; keep the interface quiet with zero layout-jumping banners or popups.
+- **Parallel work without collisions**: Isolated Git worktrees let multiple agents work in parallel without overwriting each other.
+- **Mid-task handoffs**: Switch agents in place with curated context and automatic handoff summaries instead of starting over.
+- **Lean context, quiet UI**: Edit AI replies in place, exclude noisy turns, summarize tool traces, and keep secondary workflows in installable plugins with zero layout-jumping banners.
 
 ---
 
 ## Supported Agents
 
-Kiko drives the native coding agents installed on your machine directly through their own protocols (JSON streams, RPC, or ACP), reusing your existing local setup and subscriptions without proxying or hijacking third-party API keys:
+Kiko drives locally installed native agents directly over their own protocols (JSON streams, RPC, or ACP), reusing your existing local configuration and subscriptions without proxying third-party API keys:
 
 - **Claude Code** (`claude`)
 - **Codex** (`codex`)
@@ -64,13 +48,13 @@ Kiko drives the native coding agents installed on your machine directly through 
 
 ---
 
-## Core Highlights
+## Core Capabilities
 
-- **Pure-native performance**: Native Rust desktop client (GPUI) paired with a pure-Rust background daemon and CLI—zero background Node processes, bounded memory budgets, and automatic idle reclamation for plugin panels.
-- **User-controlled context**: Edit assistant replies in place (with one-step undo), exclude any turn from future model input, control tool-process inclusion (`summary` / `full` / `excluded`), and branch cleanly with native hot forks or automatic handoff summaries.
-- **Built for reading and review**: Lightweight code navigation powered by local LSPs and Tree-sitter, paired with unified `#N` annotations across source code, Git diffs, Markdown, PDFs, web pages, and design canvases that agents can read, fix, and resolve directly.
-- **Local-first with optional collaboration**: Local AES-256-GCM credential vault with per-project agent authorization, SSH / Linux remote daemon management, optional E2EE mobile remote control (`KikoBot` for iOS), and a self-hostable single-binary thread sync & review server.
-- **Extensible v1 plugin ecosystem**: Install or uninstall official workbenches (Sketch, Knowledge Base, Office, Design, SVN, SQLite Inspector) or build your own with the [Plugin SDK](plugins-sdk/README.md).
+- **Pure-native runtime**: Rust GPUI desktop client paired with a pure-Rust daemon and CLI—zero background Node processes, bounded memory budgets, and automatic idle reclamation for plugin panels.
+- **User-controlled context**: Edit assistant replies in place (with undo), exclude any turn from future model input, control tool-trace inclusion (`summary` / `full` / `excluded`), and branch with native hot forks or automatic handoff summaries.
+- **Reading & code review**: Local LSP + Tree-sitter code navigation paired with unified `#N` annotations across source code, Git diffs, Markdown, PDFs, web pages, and design canvases that agents can inspect, fix, and resolve.
+- **Local-first with optional remote collaboration**: Local AES-256-GCM credential vault with per-project agent authorization, SSH / Linux remote daemon management, optional E2EE mobile companion (`KikoBot` for iOS), and a self-hostable single-binary thread sync & review server.
+- **Extensible v1 plugin ecosystem**: Install or uninstall the 8 official plugins (**Sketch**, **Knowledge Base**, **Office & PDF**, **Design**, **Media Player**, **SVN**, **SQLite Inspector**, **SOP Playbook**) or build your own with the [Plugin SDK](plugins-sdk/README.md).
 
 ---
 
@@ -89,11 +73,9 @@ For package verification (`SHA256SUMS`, Ed25519 signatures, and macOS notarizati
 
 ## About This Repository
 
-This repository (`inyue946983/kiko`) is Kiko's official **public distribution, issue tracking, and plugin ecosystem repository** (the desktop application source code is maintained privately). Complete user guides and walkthroughs live at [kiko.ainyue.com/docs](https://kiko.ainyue.com/docs).
+This repository (`inyue946983/kiko`) is Kiko's official **public distribution, issue tracking, and plugin ecosystem repository** (application source code is maintained privately). Complete documentation lives at [kiko.ainyue.com/docs](https://kiko.ainyue.com/docs).
 
 ### Release Tags Reference
-
-Kiko uses predictable tags on GitHub Releases for both direct downloads and signed auto-updates:
 
 | Tag                               | Contents                                                              |
 | --------------------------------- | --------------------------------------------------------------------- |
@@ -104,12 +86,12 @@ Kiko uses predictable tags on GitHub Releases for both direct downloads and sign
 
 ### Build a Plugin
 
-Want to extend Kiko with a custom panel, MCP tools, `@` context providers, `/` slash commands, or session hooks? Start with the [Plugin SDK & Examples](plugins-sdk/README.md).
+Extend Kiko with custom panels, MCP tools, `@` context providers, `/` slash commands, or session hooks using the [Plugin SDK & Examples](plugins-sdk/README.md).
 
 ---
 
 ## Feedback, Security & Notices
 
-- **Bug reports & feature requests**: Open an issue in [GitHub Issues](https://github.com/inyue946983/kiko/issues) or submit via the [web feedback portal](https://kiko.ainyue.com/feedback). For bug reports, you can export a sanitized diagnostics bundle from **Settings → About & Updates → Export Diagnostics**.
+- **Bug reports & feature requests**: Open an issue in [GitHub Issues](https://github.com/inyue946983/kiko/issues) or submit via the [web feedback portal](https://kiko.ainyue.com/feedback). For bug reports, export a sanitized diagnostics bundle from **Settings → About & Updates → Export Diagnostics**.
 - **Security & trust boundaries**: See [SECURITY.md](SECURITY.md).
 - **Third-party open-source attributions**: See [NOTICE](NOTICE).

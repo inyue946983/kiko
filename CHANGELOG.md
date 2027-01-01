@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.1.2 - 2027-01-02
+
+- Extract zero-GPUI desktop state machines into kiko-desktop-state, decouple independent SettingsWindow repaints, and unify auxiliary session timeline controllers
+- Modularize wire protocol messages, daemon client runtime, collaboration engine, plugin host, and updater crates while deduplicating Git runners and pruning dead code and dependencies
+- Declare explicit plugins/office dependencies, align plugin manifest schema and architecture guards, and calibrate project and security documentation against live code
+- Read iOS app version dynamically from the app bundle at runtime, fixing version mismatch in settings and WebSocket handshakes
+
+## 1.1.1 - 2027-01-01
+
+- Converge microkernel single-SQLite transactions and four orthogonal primitives, plus visual editor and stack presets for host-trusted project local gates (localGates)
+- Support binding plugin/user skills to Bot profiles with automatic sync, capability-gated Team Bot tools, and sop-playbook v1.1.0 orchestration settings
+- Unify desktop workspace file-to-plugin routing with 1-click install prompts, native tab-window reorder, bounded desktop log rotation, and panic diagnostics
+- Harden HTTP/WebSocket, MCP pool, and subprocess environment security guards across daemon, relay gateway, and sync-server WAL read pool with on-demand large blob sync
+- Adopt pure UIKit root drawer controller on iOS and align shared sessions, Bot skills/tools, temporary sessions, and optimistic timeline reconciliation
+
 ## 1.1.0 - 2026-12-30
 
 - Split-pane agent and model selector: full in-session agent switching, context relay sync, and off-ready provider recovery on Desktop and iOS

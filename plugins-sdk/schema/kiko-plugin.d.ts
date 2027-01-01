@@ -77,8 +77,10 @@ export interface KikoTopbarTab {
 }
 
 export interface KikoTabActionEvent {
-  action: "select" | "close" | "new";
+  action: "select" | "close" | "new" | "reorder";
   tabId?: string;
+  toIndex?: number;
+  tabIds?: string[];
 }
 
 export interface KikoDockMenuItem {

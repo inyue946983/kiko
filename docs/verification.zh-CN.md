@@ -11,14 +11,14 @@ Kiko 通过国内外双轨发布签名安装包与更新索引：
 
 ## Releases 标签布局
 
-| 标签               | 用途                      | 常见资产                                                     |
-| ------------------ | ------------------------- | ------------------------------------------------------------ |
-| `v<version>`       | macOS 桌面端版本包        | `Kiko.dmg`、`Kiko.zip`、`SHA256SUMS`                         |
-| `updates-stable`   | 正式版签名更新索引        | `stable.json`                                                |
-| `updates-beta`     | 测试版签名更新索引        | `beta.json`                                                  |
-| `daemon-stable`    | 正式版 Linux 远程守护进程 | `kiko-daemon-linux-{x64,arm64}.tar.gz`、`daemon-stable.json` |
-| `daemon-beta`      | 测试版 Linux 远程守护进程 | `kiko-daemon-linux-{x64,arm64}.tar.gz`、`daemon-beta.json`   |
-| `plugins-registry` | 官方插件市场归档与索引    | `<plugin-id>-<version>.tar.gz`、`registry.json`              |
+| 标签               | 用途                      | 常见资产                                                               |
+| ------------------ | ------------------------- | ---------------------------------------------------------------------- |
+| `v<version>`       | macOS 桌面端版本包        | `Kiko.dmg`、`Kiko.zip`、`SHA256SUMS`                                   |
+| `updates-stable`   | 正式版签名更新索引        | `stable.json`                                                          |
+| `updates-beta`     | 测试版签名更新索引        | `beta.json`                                                            |
+| `daemon-stable`    | 正式版 Linux 远程守护进程 | `kiko-daemon-<version>-linux-{x64,arm64}.tar.gz`、`daemon-stable.json` |
+| `daemon-beta`      | 测试版 Linux 远程守护进程 | `kiko-daemon-<version>-linux-{x64,arm64}.tar.gz`、`daemon-beta.json`   |
+| `plugins-registry` | 官方插件市场归档与索引    | `<plugin-id>-<version>.tar.gz`、`registry.json`                        |
 
 ## 1. 校验 SHA-256 摘要
 

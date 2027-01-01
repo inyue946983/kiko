@@ -16,11 +16,36 @@
       "description": "2-64 char lowercase kebab-case plugin identifier (cannot collide with core reserved IDs)."
     },
     "name": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "nameEn": { "type": "string", "minLength": 1, "maxLength": 64 },
     "version": {
       "type": "string",
       "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
     },
     "description": { "type": "string", "minLength": 1, "maxLength": 280 },
+    "descriptionEn": { "type": "string", "minLength": 1, "maxLength": 280 },
+    "i18n": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional per-locale display metadata overrides (zh-CN and en only).",
+      "properties": {
+        "zh-CN": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": { "type": "string", "minLength": 1, "maxLength": 64 },
+            "description": { "type": "string", "minLength": 1, "maxLength": 280 }
+          }
+        },
+        "en": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": { "type": "string", "minLength": 1, "maxLength": 64 },
+            "description": { "type": "string", "minLength": 1, "maxLength": 280 }
+          }
+        }
+      }
+    },
     "author": { "type": "string", "minLength": 1, "maxLength": 80 },
     "icon": {
       "type": "string",
@@ -177,7 +202,9 @@
           "key": { "type": "string" },
           "type": { "type": "string", "enum": ["boolean", "string", "number", "select", "secret"] },
           "label": { "type": "string", "minLength": 1 },
+          "labelEn": { "type": "string" },
           "description": { "type": "string" },
+          "descriptionEn": { "type": "string" },
           "default": {},
           "options": {
             "type": "array",
@@ -187,7 +214,8 @@
               "required": ["value", "label"],
               "properties": {
                 "value": { "type": "string" },
-                "label": { "type": "string" }
+                "label": { "type": "string" },
+                "labelEn": { "type": "string" }
               }
             }
           }

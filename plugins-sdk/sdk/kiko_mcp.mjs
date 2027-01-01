@@ -6,15 +6,38 @@ import readline from "node:readline";
 
 const DEFAULT_VAULT_TIMEOUT_MS = 240_000;
 const MIN_REDACTED_SECRET_LEN = 6;
-const PUBLIC_CONTEXT_FIELDS = [
-  "projectId",
-  "projectRootPath",
-  "workspaceId",
-  "cwd",
-  "callToken",
-];
+const PUBLIC_CONTEXT_FIELDS = ["projectId", "projectRootPath", "workspaceId", "cwd", "callToken"];
 // Private per-request secret redaction store completely isolated from public `currentContext`.
 const REQUEST_SECRETS_ALS = new AsyncLocalStorage();
+
+function extractArrayPayload(res, key) {
+  if (Array.isArray(res?.[key])) return res[key];
+  return Array.isArray(res) ? res : [];
+}
+
+function resolveVaultExecTimeout(rawExecMs, fallbackTimeoutMs) {
+  const baseMs = Number(fallbackTimeoutMs) || DEFAULT_VAULT_TIMEOUT_MS;
+  if (rawExecMs === undefined) return baseMs;
+  const execMs = Number(rawExecMs);
+  if (Number.isFinite(execMs) && execMs > 0) {
+    return Math.max(baseMs, 180_000 + execMs + 30_000);
+  }
+  return baseMs;
+}
+
+function buildVaultExecParams(callToken, src) {
+  const params = {
+    callToken,
+    command: String(src.command || ""),
+    args: Array.isArray(src.args) ? src.args : [],
+    envRefs: src.envRefs && typeof src.envRefs === "object" ? src.envRefs : {},
+  };
+  if (src.cwd !== undefined) params.cwd = src.cwd;
+  if (src.env && typeof src.env === "object") params.env = src.env;
+  if (src.stdin !== undefined) params.stdin = src.stdin;
+  if (src.timeoutMs !== undefined) params.timeoutMs = Number(src.timeoutMs);
+  return params;
+}
 
 export class KikoPluginServer {
   constructor(nameOrOpts = {}, maybeVersion = "0.1.0") {
@@ -82,37 +105,27 @@ export class KikoPluginServer {
     };
 
     this.vault = {
-      list: async (opts = {}, { timeoutMs = DEFAULT_VAULT_TIMEOUT_MS } = {}) => {
-        const callToken = requireCallToken(opts?.callToken);
+      list: async (queryOpts = {}, { timeoutMs = DEFAULT_VAULT_TIMEOUT_MS } = {}) => {
+        const src = queryOpts || {};
+        const callToken = requireCallToken(src.callToken);
         const params = { callToken };
-        if (opts?.kind) params.kind = opts.kind;
-        if (opts?.tag) params.tag = opts.tag;
-        if (opts?.query) params.query = opts.query;
+        if (src.kind) params.kind = src.kind;
+        if (src.tag) params.tag = src.tag;
+        if (src.query) params.query = src.query;
         const res = await this.callHost("kiko/host/vault.list", params, { timeoutMs });
-        return Array.isArray(res?.entries) ? res.entries : Array.isArray(res) ? res : [];
+        return extractArrayPayload(res, "entries");
       },
-      exec: async (opts = {}, { timeoutMs = DEFAULT_VAULT_TIMEOUT_MS } = {}) => {
-        const callToken = requireCallToken(opts?.callToken);
-        const params = {
-          callToken,
-          command: String(opts?.command || ""),
-          args: Array.isArray(opts?.args) ? opts.args : [],
-          envRefs: opts?.envRefs && typeof opts.envRefs === "object" ? opts.envRefs : {},
-        };
-        if (opts?.cwd !== undefined) params.cwd = opts.cwd;
-        if (opts?.env && typeof opts.env === "object") params.env = opts.env;
-        if (opts?.stdin !== undefined) params.stdin = opts.stdin;
-        let effectiveTimeoutMs = Number(timeoutMs) || DEFAULT_VAULT_TIMEOUT_MS;
-        if (opts?.timeoutMs !== undefined) {
-          const execMs = Number(opts.timeoutMs);
-          params.timeoutMs = execMs;
-          if (Number.isFinite(execMs) && execMs > 0) {
-            effectiveTimeoutMs = Math.max(effectiveTimeoutMs, 180_000 + execMs + 30_000);
-          }
-        }
+      exec: async (execOpts = {}, { timeoutMs = DEFAULT_VAULT_TIMEOUT_MS } = {}) => {
+        const src = execOpts || {};
+        const callToken = requireCallToken(src.callToken);
+        const params = buildVaultExecParams(callToken, src);
+        const effectiveTimeoutMs = resolveVaultExecTimeout(src.timeoutMs, timeoutMs);
         return this.callHost("kiko/host/vault.exec", params, { timeoutMs: effectiveTimeoutMs });
       },
-      resolve: async (refs = [], { callToken: explicitToken, timeoutMs = DEFAULT_VAULT_TIMEOUT_MS } = {}) => {
+      resolve: async (
+        refs = [],
+        { callToken: explicitToken, timeoutMs = DEFAULT_VAULT_TIMEOUT_MS } = {},
+      ) => {
         const callToken = requireCallToken(explicitToken);
         const res = await this.callHost(
           "kiko/host/vault.resolve",
@@ -133,7 +146,7 @@ export class KikoPluginServer {
           { callToken },
           { timeoutMs },
         );
-        return Array.isArray(res?.resources) ? res.resources : Array.isArray(res) ? res : [];
+        return extractArrayPayload(res, "resources");
       },
       setResources: async (items = [], { callToken: explicitToken, timeoutMs = 10_000 } = {}) => {
         const callToken = requireCallToken(explicitToken);
@@ -142,7 +155,7 @@ export class KikoPluginServer {
           { callToken, items: Array.isArray(items) ? items : [] },
           { timeoutMs },
         );
-        return Array.isArray(res?.resources) ? res.resources : Array.isArray(res) ? res : [];
+        return extractArrayPayload(res, "resources");
       },
     };
   }
@@ -312,11 +325,7 @@ export class KikoPluginServer {
     const bag = REQUEST_SECRETS_ALS.getStore();
     if (!Array.isArray(bag)) return;
     for (const val of Object.values(values || {})) {
-      if (
-        typeof val === "string" &&
-        val.length >= MIN_REDACTED_SECRET_LEN &&
-        !bag.includes(val)
-      ) {
+      if (typeof val === "string" && val.length >= MIN_REDACTED_SECRET_LEN && !bag.includes(val)) {
         bag.push(val);
       }
     }
@@ -329,7 +338,11 @@ export class KikoPluginServer {
     if (!Array.isArray(bag) || bag.length === 0) return out;
     const ordered = [...bag].sort((a, b) => b.length - a.length);
     for (const secret of ordered) {
-      if (typeof secret === "string" && secret.length >= MIN_REDACTED_SECRET_LEN && out.includes(secret)) {
+      if (
+        typeof secret === "string" &&
+        secret.length >= MIN_REDACTED_SECRET_LEN &&
+        out.includes(secret)
+      ) {
         out = out.split(secret).join("[REDACTED]");
       }
     }
@@ -403,7 +416,12 @@ export class KikoPluginServer {
       }
     }
     for (const key of PUBLIC_CONTEXT_FIELDS) {
-      if ((out[key] === undefined || out[key] === null) && params && params[key] !== undefined && params[key] !== null) {
+      if (
+        (out[key] === undefined || out[key] === null) &&
+        params &&
+        params[key] !== undefined &&
+        params[key] !== null
+      ) {
         out[key] = params[key];
       }
     }
