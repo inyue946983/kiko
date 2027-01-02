@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.3 - 2027-01-02
+
+- Add failed-update rollback surfacing in desktop notifications, symlink-safe updater process path checks, and hardened packaged smoke verification
+- Unify paired other-input fields in permission questions and stabilize iOS option rows, dictation composer switching, and inline reference layout
+- Add Ed25519-signed domestic/overseas dual-track update feed and in-app updater experience on iOS
+
 ## 1.1.2 - 2027-01-02
 
 - Extract zero-GPUI desktop state machines into kiko-desktop-state, decouple independent SettingsWindow repaints, and unify auxiliary session timeline controllers

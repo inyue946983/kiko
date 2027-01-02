@@ -5,12 +5,14 @@
 <h1 align="center">Kiko</h1>
 
 <p align="center">
-  A local-first native AI coding agent workspace for macOS.
+  <strong>A minimal, restrained workbench for multi-agent collaboration.</strong><br />
+  Run Claude Code, Codex, and other coding agents in parallel git worktrees on macOS. Review diffs line by line, verify changes in the built-in browser, and merge when ready.
 </p>
 
 <p align="center">
   <a href="https://kiko.ainyue.com">Website</a> ·
   <a href="https://kiko.ainyue.com/docs">Documentation</a> ·
+  <a href="https://kiko.ainyue.com/plugins">Plugins</a> ·
   <a href="https://github.com/inyue946983/kiko/releases">Download</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="https://kiko.ainyue.com/feedback">Feedback</a> ·
@@ -18,43 +20,75 @@
 </p>
 
 <p align="center">
-  <img src="assets/workbench-preview.png" alt="Kiko Desktop Workbench preview" width="100%" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/kiko-overview-dark.webp" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/kiko-overview.webp" />
+    <img
+      src="assets/kiko-overview.webp"
+      alt="Kiko shows acme-web sessions on the left, the ZIP validation fix and test results in the center, and a California address with ZIP code 10001 flagged in the built-in browser on the right."
+      width="100%"
+    />
+  </picture>
+</p>
+
+<p align="center">
+  <sub>Claude Code fixed ZIP validation and Codex added tests. Annotation #1 marks the field in the built-in browser.</sub>
 </p>
 
 ---
 
-## Why Kiko
+## Inside Kiko
 
-Different coding agents excel at different tasks, but each keeps its history isolated and risks clobbering shared working trees when run side by side. Kiko gives your local native agents a single workbench while keeping **context, directory boundaries, diff review, and annotations** under your control:
-
-- **Parallel work without collisions**: Isolated Git worktrees let multiple agents work in parallel without overwriting each other.
-- **Mid-task handoffs**: Switch agents in place with curated context and automatic handoff summaries instead of starting over.
-- **Lean context, quiet UI**: Edit AI replies in place, exclude noisy turns, summarize tool traces, and keep secondary workflows in installable plugins with zero layout-jumping banners.
-
----
-
-## Supported Agents
-
-Kiko drives locally installed native agents directly over their own protocols (JSON streams, RPC, or ACP), reusing your existing local configuration and subscriptions without proxying third-party API keys:
-
-- **Claude Code** (`claude`)
-- **Codex** (`codex`)
-- **Antigravity** (`agy`)
-- **Cursor Agent** (`cursor-agent`)
-- **GitHub Copilot** (`copilot`)
-- **OpenCode** (`opencode`)
-- **Pi** (`pi`) & **Oh My Pi** (`omp`)
-- **Generic ACP** agents and custom providers
+- **Multi-Agent** — Run Claude Code, Codex, and other agents side by side in isolated git worktrees and remote SSH hosts. ([Orchestration](https://kiko.ainyue.com/docs/orchestration))
+- **Annotations** — Pin notes directly onto browser elements, diffs, or docs so agents fix and verify in place. ([Built-in browser](https://kiko.ainyue.com/docs/browser))
+- **Plugins** — Keep the core lean and mount signed workspaces—Sketch, Office/PDF, KikoDesign, SQLite, SVN—on demand. ([Browse plugins](https://kiko.ainyue.com/plugins))
+- **iOS & Island** — Track live tasks on Dynamic Island and approve commands from KikoBot iOS over an encrypted relay. ([Connectivity](https://kiko.ainyue.com/docs/connectivity))
 
 ---
 
-## Core Capabilities
+## Use the Agents You Already Have
 
-- **Pure-native runtime**: Rust GPUI desktop client paired with a pure-Rust daemon and CLI—zero background Node processes, bounded memory budgets, and automatic idle reclamation for plugin panels.
-- **User-controlled context**: Edit assistant replies in place (with undo), exclude any turn from future model input, control tool-trace inclusion (`summary` / `full` / `excluded`), and branch with native hot forks or automatic handoff summaries.
-- **Reading & code review**: Local LSP + Tree-sitter code navigation paired with unified `#N` annotations across source code, Git diffs, Markdown, PDFs, web pages, and design canvases that agents can inspect, fix, and resolve.
-- **Local-first with optional remote collaboration**: Local AES-256-GCM credential vault with per-project agent authorization, SSH / Linux remote daemon management, optional E2EE mobile companion (`KikoBot` for iOS), and a self-hostable single-binary thread sync & review server.
-- **Extensible v1 plugin ecosystem**: Install or uninstall the 8 official plugins (**Sketch**, **Knowledge Base**, **Office & PDF**, **Design**, **Media Player**, **SVN**, **SQLite Inspector**, **SOP Playbook**) or build your own with the [Plugin SDK](plugins-sdk/README.md).
+Kiko launches the official CLIs and ACP harnesses already on your machine. Keep your existing subscriptions, skills, and MCP servers.
+
+| Agent                                                                 | Protocol         |
+| --------------------------------------------------------------------- | ---------------- |
+| **Claude Code**                                                       | `CLI`            |
+| **Codex**                                                             | `CLI`            |
+| **Antigravity**                                                       | `ACP / CLI`      |
+| **Cursor**                                                            | `ACP / CLI`      |
+| **GitHub Copilot**                                                    | `ACP / CLI`      |
+| **OpenCode**                                                          | `ACP / CLI`      |
+| **Pi**                                                                | `JSONL RPC`      |
+| **Oh My Pi**                                                          | `ACP / CLI`      |
+| **[12 presets & ACP](https://kiko.ainyue.com/docs/custom-providers)** | `ACP & gateways` |
+
+See all built-in agents and ACP options in the [Providers documentation](https://kiko.ainyue.com/docs/providers).
+
+---
+
+## Everything in the App Is Scriptable
+
+Every action in the desktop app talks to the same local daemon protocol, exposed directly to the CLI, MCP, and protocol RPC.
+
+- **`kiko` CLI** — Single-binary CLI for local machines and remote headless hosts. ([CLI docs](https://kiko.ainyue.com/docs/cli))
+- **MCP** — Fan out worktree subtasks between agents through standard Actor MCP primitives (`actor_spawn`). ([MCP docs](https://kiko.ainyue.com/docs/mcp))
+- **Protocol RPC** — Call any typed daemon RPC via `kiko api` from your own scripts or CI. ([RPC docs](https://kiko.ainyue.com/docs/cli#protocol-rpc))
+
+```bash
+kiko run --provider claude "Fix checkout ZIP validation"
+kiko ls -a
+
+# Query a remote headless host over SSH tunnel or VPN
+kiko --daemon 127.0.0.1:16867 ls -a
+```
+
+---
+
+## What We Chose
+
+- **Native app, not a web wrapper** (`Rust · GPUI`) — No Electron and no Node runtime. Agent threads, Git diff review, Markdown editing, and terminals live in one native window.
+- **Install plugins only when needed** (`Signed packages`) — Git review, terminals, and the browser come built in. Sketch, Office & PDF, KikoDesign, Knowledge Base, SVN, Media Player, SQLite Inspector, and SOP Playbook ship as signed packages you install on demand—or build your own with the [Plugin SDK](plugins-sdk/README.md).
+- **Your code never passes through our servers** (`Local-first · Zero telemetry`) — Code goes only between your machine and the model provider you choose. Kiko never uploads or proxies it, and has no accounts or telemetry. Connect to remote hosts over SSH or a self-hosted encrypted relay. ([Security model](https://kiko.ainyue.com/docs/security))
 
 ---
 
