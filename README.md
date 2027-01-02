@@ -21,10 +21,10 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/kiko-overview-dark.webp" />
-    <source media="(prefers-color-scheme: light)" srcset="assets/kiko-overview.webp" />
+    <source media="(prefers-color-scheme: dark)" srcset="assets/kiko-overview-en-dark.webp" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/kiko-overview-en.webp" />
     <img
-      src="assets/kiko-overview.webp"
+      src="assets/kiko-overview-en.webp"
       alt="Kiko shows acme-web sessions on the left, the ZIP validation fix and test results in the center, and a California address with ZIP code 10001 flagged in the built-in browser on the right."
       width="100%"
     />
